@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AccessLens — Read anything, your way</title>
+<meta name="description" content="AccessLens turns any text or web page into a calm, readable, listenable page. Bengali and English text-to-speech, reading ruler, plain-language summary, and an accessibility checker. Free, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e3b39'/%3E%3Ccircle cx='28' cy='28' r='15' fill='none' stroke='%23f2c14e' stroke-width='6'/%3E%3Cline x1='39' y1='39' x2='52' y2='52' stroke='%23f2c14e' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=Hind+Siliguri:wght@400;500;600;700&family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#reader">Skip to reading area</a>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<header class="masthead">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0e3b39"/><circle cx="28" cy="28" r="15" fill="none" stroke="#f2c14e" stroke-width="6"/><line x1="39" y1="39" x2="52" y2="52" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/></svg>
+    <div>
+      <p class="brand-name">AccessLens</p>
+      <p class="brand-sub"><span lang="bn">সবার জন্য পড়া সহজ</span> · Reading for everyone</p>
+    </div>
+  </div>
+  <div class="mast-actions">
+    <button id="uiLangBtn" class="btn btn-ghost" aria-label="Switch interface language between English and Bengali"><span lang="bn">বাংলা</span> / EN</button>
+    <button id="bigTextBtn" class="btn btn-ghost" aria-pressed="false" aria-label="Toggle extra large interface text">A+</button>
+    <a class="btn btn-dark" href="#checker">Check a page ↓</a>
+  </div>
+</header>
+
+<section class="hero">
+  <p class="kicker" data-i18n="kicker">For low vision · dyslexia · low literacy · tired eyes</p>
+  <h1 data-i18n="h1">Paste anything.<br>Read it <em>your</em> way.<br>Or just listen.</h1>
+  <p class="hero-lede" data-i18n="lede">AccessLens cleans up cluttered text and web pages, reads them aloud in Bengali or English while highlighting each word, explains hard text in plain words, and checks whether a page is accessible to everyone. No account. Nothing leaves your browser except the page you ask it to fetch.</p>
+  <ul class="hero-points">
+    <li><strong>01</strong> <span data-i18n="p1">Clean reading mode + focus ruler</span></li>
+    <li><strong>02</strong> <span data-i18n="p2">Bengali + English voice, word by word</span></li>
+    <li><strong>03</strong> <span data-i18n="p3">Plain-language summary</span></li>
+    <li><strong>04</strong> <span data-i18n="p4">Accessibility score for any page</span></li>
+  </ul>
+</section>
+
+<main class="workspace" id="workspace">
+  <!-- LEFT: input + tools -->
+  <section class="panel input-panel" aria-labelledby="inputHeading">
+    <h2 id="inputHeading"><span class="step">1</span> <span data-i18n="step1">Bring your text</span></h2>
+    <div class="tabs" role="tablist" aria-label="Input type">
+      <button role="tab" id="tab-text" aria-selected="true" aria-controls="pane-text" class="tab active" data-i18n="tabText">Paste text</button>
+      <button role="tab" id="tab-url" aria-selected="false" aria-controls="pane-url" class="tab" data-i18n="tabUrl">Website link</button>
+      <button role="tab" id="tab-samples" aria-selected="false" aria-controls="pane-samples" class="tab" data-i18n="tabSamples">Try a sample</button>
+    </div>
+
+    <div id="pane-text" role="tabpanel" aria-labelledby="tab-text">
+      <label for="textInput" data-i18n="pasteLabel">Paste or type any text — a notice, homework, news, a letter</label>
+      <textarea id="textInput" rows="9" placeholder="Paste text here… / এখানে লেখা বসান…" aria-describedby="charCount"></textarea>
+      <p id="charCount" class="muted small">0 characters · 0 words</p>
+    </div>
+
+    <div id="pane-url" role="tabpanel" aria-labelledby="tab-url" hidden>
+      <label for="urlInput" data-i18n="urlLabel">Paste a website link — we fetch the readable text for you</label>
+      <div class="row">
+        <input id="urlInput" type="url" inputmode="url" placeholder="https://example.com/article" aria-describedby="urlHint">
+        <button id="fetchBtn" class="btn btn-accent" data-i18n="fetch">Fetch</button>
+      </div>
+      <p id="urlHint" class="muted small" data-i18n="urlHint">Some sites block fetching. If that happens, copy the text and paste it instead — that always works.</p>
+      <p id="fetchStatus" class="small" role="status"></p>
+    </div>
+
+    <div id="pane-samples" role="tabpanel" aria-labelledby="tab-samples" hidden>
+      <p class="muted small" data-i18n="sampleHint">One tap loads a real-feeling example so you can see everything work.</p>
+      <div class="sample-grid">
+        <button class="sample" data-sample="bnNotice"><span lang="bn">স্কুলের নোটিশ</span><small>School notice · Bengali</small></button>
+        <button class="sample" data-sample="enNews"><span>City library opens late</span><small>News · English</small></button>
+        <button class="sample" data-sample="bnStory"><span lang="bn">ছোট গল্প: নদীর ধারে</span><small>Short story · Bengali</small></button>
+        <button class="sample" data-sample="enHard"><span>A difficult paragraph</span><small>See simplification work</small></button>
+      </div>
+    </div>
+
+    <div class="row wrap">
+      <button id="readBtn" class="btn btn-accent big" data-i18n="makeReadable">Make it readable →</button>
+      <button id="clearBtn" class="btn btn-ghost" data-i18n="clear">Clear</button>
+      <label class="btn btn-ghost file-btn"><span data-i18n="openFile">Open .txt file</span><input id="fileInput" type="file" accept=".txt,.md,text/plain" class="sr-only" aria-label="Open a text file"></label>
+    </div>
+
+    <hr class="rule">
+    <h2><span class="step">2</span> <span data-i18n="step2">Make it comfortable</span></h2>
+    <div class="controls" id="readingControls">
+      <label><span data-i18n="theme">Colour theme</span>
+        <select id="themeSel" aria-label="Colour theme">
+          <option value="paper">Paper (cream)</option>
+          <option value="white">Plain white</option>
+          <option value="sepia">Sepia</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High contrast (black / yellow)</option>
+          <option value="blue">Soft blue-grey</option>
+        </select></label>
+      <label><span data-i18n="font">Reading font</span>
+        <select id="fontSel" aria-label="Reading font">
+          <option value="default">DM Sans + Hind Siliguri</option>
+          <option value="atkinson">Atkinson Hyperlegible (low vision)</option>
+          <option value="lexend">Lexend (dyslexia-friendly)</option>
+          <option value="serif">Serif (Fraunces)</option>
+        </select></label>
+      <label class="slider"><span><span data-i18n="size">Text size</span> <output id="sizeOut">22px</output></span>
+        <input id="sizeRange" type="range" min="16" max="44" step="1" value="22" aria-label="Text size"></label>
+      <label class="slider"><span><span data-i18n="lineHeight">Line spacing</span> <output id="lhOut">1.8</output></span>
+        <input id="lhRange" type="range" min="1.3" max="2.6" step="0.1" value="1.8" aria-label="Line spacing"></label>
+      <label class="slider"><span><span data-i18n="letterSpacing">Letter spacing (English)</span> <output id="lsOut">0</output></span>
+        <input id="lsRange" type="range" min="0" max="0.18" step="0.01" value="0" aria-label="Letter spacing for English text"></label>
+      <label class="slider"><span><span data-i18n="width">Line width</span> <output id="wOut">38em</output></span>
+        <input id="wRange" type="range" min="24" max="52" step="1" value="38" aria-label="Line width"></label>
+      <div class="toggles">
+        <button id="dyslexiaBtn" class="chip" aria-pressed="false" data-i18n="dyslexia">Dyslexia-friendly spacing</button>
+        <button id="rulerBtn" class="chip" aria-pressed="false" data-i18n="ruler">Focus ruler</button>
+        <button id="boldBtn" class="chip" aria-pressed="false" data-i18n="bold">Bold text</button>
+        <button id="syllableBtn" class="chip" aria-pressed="false" data-i18n="firstLetters">Bold first letters</button>
+      </div>
+      <p class="muted small" data-i18n="rulerHint">Focus ruler: move your mouse or finger over the text, or use ↑ ↓ keys, to keep your place line by line.</p>
+    </div>
+
+    <hr class="rule">
+    <h2><span class="step">3</span> <span data-i18n="step3">Understand it</span></h2>
+    <div id="stats" class="stats" aria-label="Reading statistics">
+      <p class="muted" data-i18n="statsEmpty">Load some text and we will show how long it takes to read, how hard it is, and a plain-language summary.</p>
+    </div>
+    <div class="row wrap">
+      <button id="summaryBtn" class="btn btn-dark" data-i18n="summarize">Plain-language summary</button>
+      <button id="listenSummaryBtn" class="btn btn-ghost" data-i18n="listenSummary">▶ Listen to summary</button>
+    </div>
+    <div id="summaryBox" class="summary" hidden tabindex="-1" aria-label="Plain language summary"></div>
+
+    <hr class="rule">
+    <div class="history-head">
+      <h2 data-i18n="history">Recent reading</h2>
+      <button id="clearHistoryBtn" class="btn btn-ghost small-btn" data-i18n="clearHistory">Clear history</button>
+    </div>
+    <ul id="historyList" class="history"></ul>
+    <p class="muted small" data-i18n="historyHint">Saved only on this device, in your browser. Nobody else can see it.</p>
+  </section>
+
+  <!-- RIGHT: reader -->
+  <section class="panel reader-panel" aria-labelledby="readerHeading">
+    <div class="reader-head">
+      <h2 id="readerHeading"><span data-i18n="reader">Reading area</span></h2>
+      <div class="row">
+        <button id="copyBtn" class="btn btn-ghost small-btn" data-i18n="copy">Copy text</button>
+        <button id="downloadBtn" class="btn btn-ghost small-btn" data-i18n="download">Download .txt</button>
+        <button id="printBtn" class="btn btn-ghost small-btn" data-i18n="print">Print large</button>
+      </div>
+    </div>
+    <p id="docTitle" class="doc-title" hidden></p>
+    <p id="docMeta" class="muted small"></p>
+    <div id="readerWrap">
+      <div id="ruler" hidden aria-hidden="true"></div>
+      <article id="reader" tabindex="0" aria-label="Readable text. Press play below to listen. Click any word to start listening from there.">
+        <div class="empty-state">
+          <p class="empty-big" data-i18n="emptyBig">Your clean, calm page will appear here.</p>
+          <p data-i18n="emptySmall">Paste text on the left, fetch a website, or tap a sample — then press “Make it readable”.</p>
+          <p lang="bn" class="empty-bn">এখানে আপনার লেখা বড়, পরিষ্কার করে দেখা যাবে। শুনতেও পারবেন।</p>
+        </div>
+      </article>
+    </div>
+    <p class="muted small" data-i18n="clickWord">Tip: click / tap any word to start listening from that word.</p>
+  </section>
+</main>
+
+<!-- CHECKER -->
+<section class="checker" id="checker" aria-labelledby="checkerHeading">
+  <div class="checker-inner">
+    <p class="kicker" data-i18n="checkerKicker">For website makers, schools, offices, shops</p>
+    <h2 id="checkerHeading" data-i18n="checkerH">Is your page open to everyone?</h2>
+    <p class="lede" data-i18n="checkerLede">Paste a page's HTML, or give us its link. We check image descriptions, heading order, link wording, form labels, page language, contrast hints and more — then give a score and plain fixes. The check runs in your browser.</p>
+    <div class="checker-grid">
+      <div>
+        <label for="htmlInput" data-i18n="htmlLabel">Paste HTML code</label>
+        <textarea id="htmlInput" rows="8" spellcheck="false" placeholder="&lt;html&gt;… paste page source here …&lt;/html&gt;"></textarea>
+        <label for="checkUrlInput" data-i18n="checkUrlLabel">…or a website link to check</label>
+        <input id="checkUrlInput" type="url" inputmode="url" placeholder="https://example.com">
+        <div class="row wrap">
+          <button id="checkBtn" class="btn btn-accent big" data-i18n="runCheck">Run accessibility check</button>
+          <button id="checkSampleBad" class="btn btn-ghost" data-i18n="sampleBad">Try a bad page</button>
+          <button id="checkSampleGood" class="btn btn-ghost" data-i18n="sampleGood">Try a good page</button>
+        </div>
+        <p id="checkStatus" class="small" role="status"></p>
+      </div>
+      <div id="checkResults" aria-live="polite">
+        <div class="score-placeholder">
+          <p class="score-num" aria-hidden="true">—</p>
+          <p data-i18n="scoreEmpty">Your score and fix list will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <h2 data-i18n="whyH">Why this exists</h2>
+  <div class="why-grid">
+    <article><h3 data-i18n="why1h">Not everyone reads the same way</h3><p data-i18n="why1">Small grey text, crowded pages and English-only tools shut out grandparents, new readers, and people with low vision or dyslexia. AccessLens gives the reader control — size, spacing, colour, speed — instead of forcing one design on everyone.</p></article>
+    <article><h3 data-i18n="why2h">Bengali first, not as an afterthought</h3><p data-i18n="why2">Bengali text keeps correct letter joining (যুক্তাক্ষর), zero letter-spacing so conjuncts never break, and is never rendered smaller than English. The voice picker prefers a Bengali voice automatically when the text is Bengali.</p></article>
+    <article><h3 data-i18n="why3h">Private by design</h3><p data-i18n="why3">Text you paste never leaves your device. History and settings live in your browser's local storage. The only network call is fetching a page you explicitly ask for.</p></article>
+  </div>
+  <details class="shortcuts">
+    <summary data-i18n="shortcutsH">Keyboard shortcuts</summary>
+    <ul>
+      <li><kbd>Alt</kbd>+<kbd>P</kbd> — play / pause listening</li>
+      <li><kbd>Alt</kbd>+<kbd>S</kbd> — stop listening</li>
+      <li><kbd>Alt</kbd>+<kbd>R</kbd> — toggle focus ruler</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> — move the focus ruler (when reader is focused)</li>
+      <li><kbd>Alt</kbd>+<kbd>+</kbd> / <kbd>Alt</kbd>+<kbd>−</kbd> — bigger / smaller text</li>
+    </ul>
+  </details>
+</section>
+
+<footer>
+  <p><strong>AccessLens</strong> · <span data-i18n="footer">Free for everyone. Built for Code for Humanity — technology that includes, not excludes.</span></p>
+  <p class="muted small" data-i18n="footer2">Voices come from your device/browser, so Bengali voice quality depends on what is installed. On Android, Google Text-to-Speech includes Bengali.</p>
+</footer>
+
+<!-- TTS BAR -->
+<div class="tts-bar" role="region" aria-label="Listen controls">
+  <button id="playBtn" class="play" aria-label="Play or pause listening">▶</button>
+  <button id="stopBtn" class="btn btn-ghost" aria-label="Stop listening">■ <span data-i18n="stop">Stop</span></button>
+  <div class="tts-mid">
+    <label class="sr-only" for="voiceSel">Voice</label>
+    <select id="voiceSel" aria-label="Choose voice"></select>
+    <label class="speed"><span data-i18n="speed">Speed</span> <output id="rateOut">1.0×</output>
+      <input id="rateRange" type="range" min="0.5" max="2" step="0.1" value="1" aria-label="Speech speed"></label>
+  </div>
+  <p id="ttsStatus" class="tts-status" role="status" data-i18n="ttsReady">Ready to listen</p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
